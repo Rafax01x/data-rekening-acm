@@ -21,11 +21,11 @@ function doPost(e) {
       sheet.appendRow(['Waktu', 'Nama', 'Bank', 'No. Rek', 'Atas Nama Rek']);
     }
     var bankBaru = String(d.bank || '').trim().toLowerCase();
-    var rekBaru = String(d.no_rek || '').replace(/\D/g, '');
+    var rekBaru = String(d.no_rek || '').replace(/\D/g, '').replace(/^0+/, '');
     var semua = sheet.getDataRange().getValues();
     for (var i = 1; i < semua.length; i++) {
       if (String(semua[i][2]).trim().toLowerCase() === bankBaru &&
-          String(semua[i][3]).replace(/\D/g, '') === rekBaru) {
+          String(semua[i][3]).replace(/\D/g, '').replace(/^0+/, '') === rekBaru) {
         return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'duplicate' }))
           .setMimeType(ContentService.MimeType.JSON);
       }
@@ -46,11 +46,11 @@ function doGet(e) {
     var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
     var vals = sh.getDataRange().getValues();
     var b = String(e.parameter.bank || '').trim().toLowerCase();
-    var r = String(e.parameter.no_rek || '').replace(/\D/g, '');
+    var r = String(e.parameter.no_rek || '').replace(/\D/g, '').replace(/^0+/, '');
     var ada = false;
     for (var j = 1; j < vals.length; j++) {
       if (String(vals[j][2]).trim().toLowerCase() === b &&
-          String(vals[j][3]).replace(/\D/g, '') === r) { ada = true; break; }
+          String(vals[j][3]).replace(/\D/g, '').replace(/^0+/, '') === r) { ada = true; break; }
     }
     return ContentService.createTextOutput(JSON.stringify({ ok: true, ada: ada }))
       .setMimeType(ContentService.MimeType.JSON);
