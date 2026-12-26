@@ -57,6 +57,27 @@ tbody tr:nth-child(even){background:#f7fafd}
 tbody tr:hover{background:#fdf4e0}
 .hidden{display:none}
 footer{text-align:center;padding:6px 16px 30px;font-size:12px;color:#8499af}
+
+@media (max-width:720px){
+  .hero{padding:30px 16px 72px}
+  main{padding:0 12px 22px;margin-top:-48px}
+  .card{padding:18px 14px;border-radius:16px}
+  .row button{flex:1 1 calc(50% - 5px);padding:12px 8px}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:#fff}
+  tbody tr:nth-child(even){background:#f7fafd}
+  td{border:0;padding:4px 0;display:flex;gap:10px}
+  td::before{content:attr(data-label);flex:0 0 92px;font-size:11px;font-weight:700;
+    letter-spacing:.5px;text-transform:uppercase;color:var(--muted);padding-top:2px}
+  td.aksi{margin-top:8px}
+  td.aksi::before{display:none}
+  td.aksi button{flex:1;padding:11px!important}
+}
+@media (max-width:380px){
+  .row button{flex:1 1 100%}
+  td::before{flex-basis:80px}
+}
 </style>
 </head>
 <body>
@@ -102,7 +123,7 @@ async function load(){
   if(!d.ok) throw new Error("salah");
   rows=d.rows;
   $("loginCard").classList.add("hidden");$("dataCard").classList.remove("hidden");
-  $("tbody").innerHTML=rows.map(x=>`<tr><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td>${esc(x[4])}</td><td>${esc(x[5])}</td><td style="white-space:nowrap"><button class="ghost" style="padding:6px 10px;font-size:12px" onclick="editRow(${x[0]})">Edit</button> <button style="padding:6px 10px;font-size:12px;background:#b91c1c;color:#fff" onclick="delRow(${x[0]})">Hapus</button></td></tr>`).join("");
+  $("tbody").innerHTML=rows.map(x=>`<tr><td data-label="Waktu">${esc(x[1])}</td><td data-label="Nama">${esc(x[2])}</td><td data-label="Bank">${esc(x[3])}</td><td data-label="No. Rek">${esc(x[4])}</td><td data-label="Atas Nama">${esc(x[5])}</td><td class="aksi" style="white-space:nowrap"><button class="ghost" style="padding:6px 10px;font-size:12px" onclick="editRow(${x[0]})">Edit</button> <button style="padding:6px 10px;font-size:12px;background:#b91c1c;color:#fff" onclick="delRow(${x[0]})">Hapus</button></td></tr>`).join("");
   $("total").textContent="Total: "+rows.length+" data";
 }
 $("btnLogin").onclick=async()=>{
