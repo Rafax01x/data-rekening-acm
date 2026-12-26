@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Rekening — PT ACM Indonesia</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1f35;color:#e8eef5;min-height:100vh}
+  header{background:linear-gradient(135deg,#0b1f35,#123a63);padding:28px 20px;text-align:center;border-bottom:3px solid #f59e0b}
+  header h1{font-size:24px}
+  header p{color:#f59e0b;font-weight:600;margin-top:4px;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  main{max-width:520px;margin:24px auto;padding:0 16px 40px}
+  .card{background:#10283f;border:1px solid #1e4066;border-radius:14px;padding:22px}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:#b9cadd}
+  input{width:100%;padding:12px;border-radius:9px;border:1px solid #2a4d75;background:#0b1f35;color:#fff;font-size:16px}
+  input:focus{outline:2px solid #f59e0b;border-color:transparent}
+  button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:9px;background:#f59e0b;color:#0b1f35;font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.5}
+  .msg{margin-top:14px;padding:12px;border-radius:9px;font-size:14px;display:none}
+  .ok{background:#123f2a;color:#7ee2a8;display:block}
+  .err{background:#4a1a1a;color:#ff9c9c;display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>PT ACM Indonesia</h1>
+  <p>Form Data Rekening Karyawan</p>
+</header>
+<main>
+  <div class="card">
+    <form id="formRek">
+      <label for="nama">Nama</label>
+      <input id="nama" required autocomplete="name" placeholder="Nama lengkap">
+      <label for="bank">Bank</label>
+      <input id="bank" required list="bankList" placeholder="Contoh: BRI / BCA / Mandiri">
+      <datalist id="bankList">
+        <option value="BRI"><option value="BCA"><option value="Mandiri"><option value="BNI">
+        <option value="BTN"><option value="BSI"><option value="CIMB Niaga"><option value="Danamon">
+        <option value="Permata"><option value="OCBC"><option value="Maybank"><option value="DANA">
+        <option value="OVO"><option value="GoPay">
+      </datalist>
+      <label for="noRek">No. Rekening</label>
+      <input id="noRek" required inputmode="numeric" placeholder="Nomor rekening">
+      <label for="atasNama">Atas Nama Rekening</label>
+      <input id="atasNama" required placeholder="Nama pemilik rekening">
+      <button type="submit" id="btnKirim">Kirim Data</button>
+      <div class="msg" id="msg"></div>
+    </form>
+  </div>
+</main>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmKLs3vSZEctt5xA7I93hR6iME9ySUt9Uw_B7q1nJGNu9QXywLQ9qWwRVYJiASslfB/exec";
+const $ = id => document.getElementById(id);
+$("formRek").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const btn=$("btnKirim"); btn.disabled=true; btn.textContent="Mengirim...";
+  const body={nama:$("nama").value.trim(),bank:$("bank").value.trim(),
+    no_rek:$("noRek").value.replace(/[\s-]/g,""),atas_nama:$("atasNama").value.trim()};
+  try{
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",
+      headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)});
+    const m=$("msg"); m.textContent="Data berhasil terkirim. Terima kasih."; m.className="msg ok";
+    e.target.reset();
+  }catch(err){
+    const m=$("msg"); m.textContent="Gagal mengirim. Cek koneksi lalu coba lagi."; m.className="msg err";
+  }
+  btn.disabled=false; btn.textContent="Kirim Data";
+});
+</script>
+</body>
+</html>
