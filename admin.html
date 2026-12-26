@@ -44,7 +44,7 @@
       <button id="btnLogout" class="ghost">Logout</button>
     </div>
     <div style="overflow-x:auto"><table>
-      <thead><tr><th>Waktu</th><th>Nama</th><th>Bank</th><th>No. Rek</th><th>Atas Nama</th></tr></thead>
+      <thead><tr><th>Waktu</th><th>Nama</th><th>Bank</th><th>No. Rek</th><th>Atas Nama</th><th>Aksi</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table></div>
     <p id="total" style="margin-top:10px;font-size:13px;color:#b9cadd"></p>
@@ -61,7 +61,7 @@ async function load(){
   if(!d.ok) throw new Error("salah");
   rows=d.rows;
   $("loginCard").classList.add("hidden");$("dataCard").classList.remove("hidden");
-  $("tbody").innerHTML=rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td>${esc(x[4])}</td></tr>`).join("");
+  $("tbody").innerHTML=rows.map(x=>`<tr><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td>${esc(x[4])}</td><td>${esc(x[5])}</td><td style="white-space:nowrap"><button class="ghost" style="padding:6px 10px;font-size:12px" onclick="editRow(${x[0]})">Edit</button> <button style="padding:6px 10px;font-size:12px;background:#b91c1c;color:#fff" onclick="delRow(${x[0]})">Hapus</button></td></tr>`).join("");
   $("total").textContent="Total: "+rows.length+" data";
 }
 $("btnLogin").onclick=async()=>{
@@ -74,10 +74,31 @@ $("btnRefresh").onclick=()=>load().catch(()=>{});
 $("btnLogout").onclick=()=>{key="";user="";sessionStorage.removeItem("acm_admin_key");sessionStorage.removeItem("acm_admin_user");
   $("dataCard").classList.add("hidden");$("loginCard").classList.remove("hidden");};
 $("btnCsv").onclick=()=>{
-  const csv="Waktu,Nama,Bank,No Rek,Atas Nama\n"+rows.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const csv="Waktu,Nama,Bank,No Rek,Atas Nama\n"+rows.map(x=>x.slice(1).map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
   a.download="data-rekening-acm.csv";a.click();
+};
+async function sendAction(payload){
+  const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain"},
+    body:JSON.stringify(Object.assign({user:user,key:key},payload))});
+  const d=await r.json();
+  if(!d.ok) throw new Error("gagal");
+  await load();
+}
+window.delRow=async(row)=>{
+  const x=rows.find(r=>r[0]===row);
+  if(!confirm("Hapus data "+(x?x[2]:"")+" ("+(x?x[4]:"")+")?")) return;
+  try{ await sendAction({action:"delete",row:row}); }catch(e){ alert("Gagal menghapus."); }
+};
+window.editRow=async(row)=>{
+  const x=rows.find(r=>r[0]===row); if(!x) return;
+  const nama=prompt("Nama:",x[2]); if(nama===null) return;
+  const bank=prompt("Bank:",x[3]); if(bank===null) return;
+  const no_rek=prompt("No. Rek:",x[4]); if(no_rek===null) return;
+  const atas=prompt("Atas Nama Rek:",x[5]); if(atas===null) return;
+  try{ await sendAction({action:"update",row:row,nama:nama,bank:bank,no_rek:no_rek,atas_nama:atas}); }
+  catch(e){ alert("Gagal menyimpan."); }
 };
 if(key) load().catch(()=>{});
 </script>
