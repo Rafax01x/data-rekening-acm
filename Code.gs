@@ -1,4 +1,6 @@
-// Data Rekening PT ACM — tempel di Apps Script yang terikat ke Google Sheet
+// Data Rekening PT ACM
+var ADMIN_KEY = 'wCOCcmRAM15ZBQ';
+
 function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -18,6 +20,17 @@ function doPost(e) {
     lock.releaseLock();
   }
 }
-function doGet() {
-  return ContentService.createTextOutput('OK');
+
+function doGet(e) {
+  if (!e || !e.parameter || e.parameter.key !== ADMIN_KEY) {
+    return ContentService.createTextOutput('OK');
+  }
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var values = sheet.getDataRange().getValues();
+  var rows = values.slice(1).map(function (r) {
+    return [Utilities.formatDate(new Date(r[0]), 'Asia/Jakarta', 'dd/MM/yyyy HH:mm'),
+            String(r[1]), String(r[2]), String(r[3]), String(r[4])];
+  }).reverse();
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, rows: rows }))
+    .setMimeType(ContentService.MimeType.JSON);
 }

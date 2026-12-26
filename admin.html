@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Data Rekening PT ACM</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1f35;color:#e8eef5;min-height:100vh}
+  header{background:linear-gradient(135deg,#0b1f35,#123a63);padding:24px 20px;text-align:center;border-bottom:3px solid #f59e0b}
+  header h1{font-size:22px}
+  header p{color:#f59e0b;font-weight:600;margin-top:4px;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+  main{max-width:900px;margin:24px auto;padding:0 16px 40px}
+  .card{background:#10283f;border:1px solid #1e4066;border-radius:14px;padding:22px}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:#b9cadd}
+  input{width:100%;padding:12px;border-radius:9px;border:1px solid #2a4d75;background:#0b1f35;color:#fff;font-size:16px}
+  button{padding:12px 18px;border:0;border-radius:9px;background:#f59e0b;color:#0b1f35;font-size:15px;font-weight:700;cursor:pointer}
+  .full{width:100%;margin-top:18px}
+  .ghost{background:#1e4066;color:#e8eef5}
+  .msg{margin-top:14px;padding:12px;border-radius:9px;font-size:14px;display:none}
+  .err{background:#4a1a1a;color:#ff9c9c;display:block}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+  th,td{padding:8px 6px;border-bottom:1px solid #1e4066;text-align:left;word-break:break-word}
+  th{color:#f59e0b}
+  .hidden{display:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+</style>
+</head>
+<body>
+<header><h1>PT ACM Indonesia</h1><p>Admin — Data Rekening Masuk</p></header>
+<main>
+  <div class="card" id="loginCard" style="max-width:420px;margin:0 auto">
+    <label for="pass">Password Admin</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <button class="full" id="btnLogin">Login</button>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="card hidden" id="dataCard">
+    <div class="row">
+      <button id="btnRefresh" class="ghost">Refresh</button>
+      <button id="btnCsv" class="ghost">Download CSV</button>
+      <button id="btnLogout" class="ghost">Logout</button>
+    </div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Waktu</th><th>Nama</th><th>Bank</th><th>No. Rek</th><th>Atas Nama</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <p id="total" style="margin-top:10px;font-size:13px;color:#b9cadd"></p>
+  </div>
+</main>
+<script>
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwmKLs3vSZEctt5xA7I93hR6iME9ySUt9Uw_B7q1nJGNu9QXywLQ9qWwRVYJiASslfB/exec";
+const $=id=>document.getElementById(id);
+let key=sessionStorage.getItem("acm_admin_key")||"", rows=[];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function load(){
+  const r=await fetch(SCRIPT_URL+"?key="+encodeURIComponent(key));
+  const d=await r.json();
+  if(!d.ok) throw new Error("salah");
+  rows=d.rows;
+  $("loginCard").classList.add("hidden");$("dataCard").classList.remove("hidden");
+  $("tbody").innerHTML=rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td>${esc(x[4])}</td></tr>`).join("");
+  $("total").textContent="Total: "+rows.length+" data";
+}
+$("btnLogin").onclick=async()=>{
+  key=$("pass").value;
+  try{ await load(); sessionStorage.setItem("acm_admin_key",key); }
+  catch(e){ const m=$("msg");m.textContent="Password salah.";m.className="msg err"; }
+};
+$("pass").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLogin").click();});
+$("btnRefresh").onclick=()=>load().catch(()=>{});
+$("btnLogout").onclick=()=>{key="";sessionStorage.removeItem("acm_admin_key");
+  $("dataCard").classList.add("hidden");$("loginCard").classList.remove("hidden");};
+$("btnCsv").onclick=()=>{
+  const csv="Waktu,Nama,Bank,No Rek,Atas Nama\n"+rows.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="data-rekening-acm.csv";a.click();
+};
+if(key) load().catch(()=>{});
+</script>
+</body>
+</html>
