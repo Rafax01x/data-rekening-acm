@@ -20,6 +20,16 @@ function doPost(e) {
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(['Waktu', 'Nama', 'Bank', 'No. Rek', 'Atas Nama Rek']);
     }
+    var bankBaru = String(d.bank || '').trim().toLowerCase();
+    var rekBaru = String(d.no_rek || '').replace(/\D/g, '');
+    var semua = sheet.getDataRange().getValues();
+    for (var i = 1; i < semua.length; i++) {
+      if (String(semua[i][2]).trim().toLowerCase() === bankBaru &&
+          String(semua[i][3]).replace(/\D/g, '') === rekBaru) {
+        return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'duplicate' }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+    }
     sheet.appendRow([new Date(), d.nama || '', d.bank || '', "'" + (d.no_rek || ''), d.atas_nama || '']);
     return ContentService.createTextOutput(JSON.stringify({ ok: true }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -32,6 +42,19 @@ function doPost(e) {
 }
 
 function doGet(e) {
+  if (e && e.parameter && e.parameter.cek) {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    var vals = sh.getDataRange().getValues();
+    var b = String(e.parameter.bank || '').trim().toLowerCase();
+    var r = String(e.parameter.no_rek || '').replace(/\D/g, '');
+    var ada = false;
+    for (var j = 1; j < vals.length; j++) {
+      if (String(vals[j][2]).trim().toLowerCase() === b &&
+          String(vals[j][3]).replace(/\D/g, '') === r) { ada = true; break; }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, ada: ada }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   if (!e || !e.parameter || e.parameter.user !== ADMIN_USER || e.parameter.key !== ADMIN_KEY) {
     return ContentService.createTextOutput('OK');
   }

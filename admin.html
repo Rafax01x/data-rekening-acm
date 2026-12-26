@@ -118,7 +118,7 @@ footer{text-align:center;padding:6px 16px 30px;font-size:12px;color:#8499af}
 <script>
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwmKLs3vSZEctt5xA7I93hR6iME9ySUt9Uw_B7q1nJGNu9QXywLQ9qWwRVYJiASslfB/exec";
 const $=id=>document.getElementById(id);
-let key=sessionStorage.getItem("acm_admin_key")||"", user=sessionStorage.getItem("acm_admin_user")||"", rows=[];
+let key=sessionStorage.getItem("acm_admin_key")||"", user=sessionStorage.getItem("acm_admin_user")||"", rows=[], tampil=[];
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function load(){
   const r=await fetch(SCRIPT_URL+"?user="+encodeURIComponent(user)+"&key="+encodeURIComponent(key));
@@ -130,7 +130,7 @@ async function load(){
 }
 function render(){
   const q=($("cari").value||"").trim().toLowerCase();
-  const tampil=q?rows.filter(x=>String(x[2]).toLowerCase().includes(q)||String(x[5]).toLowerCase().includes(q)):rows;
+  tampil=q?rows.filter(x=>String(x[2]).toLowerCase().includes(q)||String(x[5]).toLowerCase().includes(q)):rows;
   $("tbody").innerHTML=tampil.length?tampil.map(x=>`<tr><td data-label="Waktu">${esc(x[1])}</td><td data-label="Nama">${esc(x[2])}</td><td data-label="Bank">${esc(x[3])}</td><td data-label="No. Rek">${esc(x[4])}</td><td data-label="Atas Nama">${esc(x[5])}</td><td class="aksi" style="white-space:nowrap"><button class="ghost" style="padding:6px 10px;font-size:12px" onclick="editRow(${x[0]})">Edit</button> <button style="padding:6px 10px;font-size:12px;background:#b91c1c;color:#fff" onclick="delRow(${x[0]})">Hapus</button></td></tr>`).join("")
     :`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px">Tidak ada nama yang cocok.</td></tr>`;
   $("total").textContent=q?("Menampilkan "+tampil.length+" dari "+rows.length+" data"):("Total: "+rows.length+" data");
@@ -146,7 +146,7 @@ $("cari").addEventListener("input",render);
 $("btnLogout").onclick=()=>{key="";user="";sessionStorage.removeItem("acm_admin_key");sessionStorage.removeItem("acm_admin_user");
   $("dataCard").classList.add("hidden");$("loginCard").classList.remove("hidden");};
 $("btnCsv").onclick=()=>{
-  const csv="Waktu,Nama,Bank,No Rek,Atas Nama\n"+rows.map(x=>x.slice(1).map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const csv="Waktu,Nama,Bank,No Rek,Atas Nama\n"+tampil.map(x=>x.slice(1).map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
   a.download="data-rekening-acm.csv";a.click();
@@ -188,11 +188,11 @@ function buatPdf(){
   doc.text("Data Rekening Karyawan",14,20);
   doc.setFontSize(9);
   doc.text("Dicetak: "+new Date().toLocaleString("id-ID"),283,13,{align:"right"});
-  doc.text("Total: "+rows.length+" data",283,20,{align:"right"});
+  doc.text("Total: "+tampil.length+" data",283,20,{align:"right"});
   doc.autoTable({
     startY:38,
     head:[["No","Waktu","Nama","Bank","No. Rekening","Atas Nama Rekening"]],
-    body:rows.map((x,i)=>[i+1,x[1],x[2],x[3],x[4],x[5]]),
+    body:tampil.map((x,i)=>[i+1,x[1],x[2],x[3],x[4],x[5]]),
     styles:{fontSize:9.5,cellPadding:3},
     headStyles:{fillColor:[15,44,76],textColor:255,fontStyle:"bold"},
     alternateRowStyles:{fillColor:[247,250,253]}
