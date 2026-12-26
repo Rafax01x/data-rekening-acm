@@ -104,6 +104,9 @@ footer{text-align:center;padding:6px 16px 30px;font-size:12px;color:#8499af}
       <button id="btnWa" style="background:#25d366;color:#06351a;box-shadow:0 8px 18px rgba(37,211,102,.3)">Share ke WhatsApp</button>
       <button id="btnLogout" class="ghost">Logout</button>
     </div>
+    <div class="field" style="margin-top:16px">
+      <input id="cari" type="search" placeholder="Cari nama karyawan..." autocomplete="off">
+    </div>
     <div style="overflow-x:auto"><table>
       <thead><tr><th>Waktu</th><th>Nama</th><th>Bank</th><th>No. Rek</th><th>Atas Nama</th><th>Aksi</th></tr></thead>
       <tbody id="tbody"></tbody>
@@ -123,8 +126,14 @@ async function load(){
   if(!d.ok) throw new Error("salah");
   rows=d.rows;
   $("loginCard").classList.add("hidden");$("dataCard").classList.remove("hidden");
-  $("tbody").innerHTML=rows.map(x=>`<tr><td data-label="Waktu">${esc(x[1])}</td><td data-label="Nama">${esc(x[2])}</td><td data-label="Bank">${esc(x[3])}</td><td data-label="No. Rek">${esc(x[4])}</td><td data-label="Atas Nama">${esc(x[5])}</td><td class="aksi" style="white-space:nowrap"><button class="ghost" style="padding:6px 10px;font-size:12px" onclick="editRow(${x[0]})">Edit</button> <button style="padding:6px 10px;font-size:12px;background:#b91c1c;color:#fff" onclick="delRow(${x[0]})">Hapus</button></td></tr>`).join("");
-  $("total").textContent="Total: "+rows.length+" data";
+  render();
+}
+function render(){
+  const q=($("cari").value||"").trim().toLowerCase();
+  const tampil=q?rows.filter(x=>String(x[2]).toLowerCase().includes(q)||String(x[5]).toLowerCase().includes(q)):rows;
+  $("tbody").innerHTML=tampil.length?tampil.map(x=>`<tr><td data-label="Waktu">${esc(x[1])}</td><td data-label="Nama">${esc(x[2])}</td><td data-label="Bank">${esc(x[3])}</td><td data-label="No. Rek">${esc(x[4])}</td><td data-label="Atas Nama">${esc(x[5])}</td><td class="aksi" style="white-space:nowrap"><button class="ghost" style="padding:6px 10px;font-size:12px" onclick="editRow(${x[0]})">Edit</button> <button style="padding:6px 10px;font-size:12px;background:#b91c1c;color:#fff" onclick="delRow(${x[0]})">Hapus</button></td></tr>`).join("")
+    :`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px">Tidak ada nama yang cocok.</td></tr>`;
+  $("total").textContent=q?("Menampilkan "+tampil.length+" dari "+rows.length+" data"):("Total: "+rows.length+" data");
 }
 $("btnLogin").onclick=async()=>{
   user=$("user").value.trim();key=$("pass").value;
@@ -133,6 +142,7 @@ $("btnLogin").onclick=async()=>{
 };
 $("pass").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLogin").click();});
 $("btnRefresh").onclick=()=>load().catch(()=>{});
+$("cari").addEventListener("input",render);
 $("btnLogout").onclick=()=>{key="";user="";sessionStorage.removeItem("acm_admin_key");sessionStorage.removeItem("acm_admin_user");
   $("dataCard").classList.add("hidden");$("loginCard").classList.remove("hidden");};
 $("btnCsv").onclick=()=>{
