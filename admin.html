@@ -80,6 +80,7 @@ footer{text-align:center;padding:6px 16px 30px;font-size:12px;color:#8499af}
       <button id="btnRefresh" class="ghost">Refresh</button>
       <button id="btnCsv" class="ghost">Download CSV</button>
       <button id="btnPdf" class="ghost">Download PDF</button>
+      <button id="btnWa" style="background:#25d366;color:#06351a;box-shadow:0 8px 18px rgba(37,211,102,.3)">Share ke WhatsApp</button>
       <button id="btnLogout" class="ghost">Logout</button>
     </div>
     <div style="overflow-x:auto"><table>
@@ -145,7 +146,7 @@ if(key) load().catch(()=>{});
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
-document.getElementById("btnPdf").onclick=()=>{
+function buatPdf(){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({orientation:"landscape"});
   doc.setFillColor(10,28,48); doc.rect(0,0,297,30,"F");
@@ -165,7 +166,20 @@ document.getElementById("btnPdf").onclick=()=>{
     headStyles:{fillColor:[15,44,76],textColor:255,fontStyle:"bold"},
     alternateRowStyles:{fillColor:[247,250,253]}
   });
-  doc.save("data-rekening-acm.pdf");
+  return doc;
+}
+document.getElementById("btnPdf").onclick=()=>buatPdf().save("data-rekening-acm.pdf");
+document.getElementById("btnWa").onclick=async()=>{
+  const blob=buatPdf().output("blob");
+  const file=new File([blob],"data-rekening-acm.pdf",{type:"application/pdf"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],title:"Data Rekening Karyawan PT ACM",
+      text:"Data rekening karyawan PT ACM Indonesia"}); }catch(e){}
+  }else{
+    buatPdf().save("data-rekening-acm.pdf");
+    alert("PDF sudah didownload. Lampirkan file itu di WhatsApp ya — browser ini belum mendukung share file langsung.");
+    window.open("https://wa.me/","_blank");
+  }
 };
 </script>
 </body>
