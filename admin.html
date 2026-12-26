@@ -30,7 +30,9 @@
 <header><h1>PT ACM Indonesia</h1><p>Admin — Data Rekening Masuk</p></header>
 <main>
   <div class="card" id="loginCard" style="max-width:420px;margin:0 auto">
-    <label for="pass">Password Admin</label>
+    <label for="user">ID Admin</label>
+    <input id="user" type="text" autocomplete="username">
+    <label for="pass">Password</label>
     <input id="pass" type="password" autocomplete="current-password">
     <button class="full" id="btnLogin">Login</button>
     <div class="msg" id="msg"></div>
@@ -51,10 +53,10 @@
 <script>
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwmKLs3vSZEctt5xA7I93hR6iME9ySUt9Uw_B7q1nJGNu9QXywLQ9qWwRVYJiASslfB/exec";
 const $=id=>document.getElementById(id);
-let key=sessionStorage.getItem("acm_admin_key")||"", rows=[];
+let key=sessionStorage.getItem("acm_admin_key")||"", user=sessionStorage.getItem("acm_admin_user")||"", rows=[];
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function load(){
-  const r=await fetch(SCRIPT_URL+"?key="+encodeURIComponent(key));
+  const r=await fetch(SCRIPT_URL+"?user="+encodeURIComponent(user)+"&key="+encodeURIComponent(key));
   const d=await r.json();
   if(!d.ok) throw new Error("salah");
   rows=d.rows;
@@ -63,13 +65,13 @@ async function load(){
   $("total").textContent="Total: "+rows.length+" data";
 }
 $("btnLogin").onclick=async()=>{
-  key=$("pass").value;
-  try{ await load(); sessionStorage.setItem("acm_admin_key",key); }
-  catch(e){ const m=$("msg");m.textContent="Password salah.";m.className="msg err"; }
+  user=$("user").value.trim();key=$("pass").value;
+  try{ await load(); sessionStorage.setItem("acm_admin_key",key);sessionStorage.setItem("acm_admin_user",user); }
+  catch(e){ const m=$("msg");m.textContent="ID atau password salah.";m.className="msg err"; }
 };
 $("pass").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLogin").click();});
 $("btnRefresh").onclick=()=>load().catch(()=>{});
-$("btnLogout").onclick=()=>{key="";sessionStorage.removeItem("acm_admin_key");
+$("btnLogout").onclick=()=>{key="";user="";sessionStorage.removeItem("acm_admin_key");sessionStorage.removeItem("acm_admin_user");
   $("dataCard").classList.add("hidden");$("loginCard").classList.remove("hidden");};
 $("btnCsv").onclick=()=>{
   const csv="Waktu,Nama,Bank,No Rek,Atas Nama\n"+rows.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");

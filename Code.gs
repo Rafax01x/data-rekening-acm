@@ -1,5 +1,6 @@
 // Data Rekening PT ACM
-var ADMIN_KEY = 'wCOCcmRAM15ZBQ';
+var ADMIN_USER = 'teryacm';
+var ADMIN_KEY = 'Adminacm';
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -22,7 +23,7 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  if (!e || !e.parameter || e.parameter.key !== ADMIN_KEY) {
+  if (!e || !e.parameter || e.parameter.user !== ADMIN_USER || e.parameter.key !== ADMIN_KEY) {
     return ContentService.createTextOutput('OK');
   }
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
